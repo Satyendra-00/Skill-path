@@ -1,7 +1,8 @@
 # SkillPath AI
 
 SkillPath AI is a Flask web app that helps students understand their skills, find learning gaps, generate resumes, and get AI mentor guidance.
-
+## 🔗 Live Platfrom Lnk
+👉 https://skill-path-ai-xi.vercel.app/
 ## Features
 
 - User signup and login
