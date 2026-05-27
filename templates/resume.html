@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Builder | SkillPath AI</title>
+  <link rel="stylesheet" href="/static/style.css?v=8">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">🧭 SkillPath AI</a>
+    <div class="nav-links">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/mentor">AI Mentor</a>
+      <a href="/institution">Institution</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="app-shell">
+    <section class="dashboard-hero">
+      <div>
+        <p class="eyebrow">Living Resume</p>
+        <h1>ATS Resume Builder</h1>
+        <p>Generate a resume from your latest Skill DNA profile and update it as your skills grow.</p>
+      </div>
+      <button class="btn-primary" type="button" onclick="generateResume()">Generate Resume</button>
+    </section>
+
+    {% if not report %}
+      <section class="empty-state">
+        <h2>Create your Skill DNA first</h2>
+        <p>Go to the dashboard, complete onboarding, then come back to build your resume.</p>
+        <a class="btn-primary" href="/dashboard">Go to Dashboard</a>
+      </section>
+    {% endif %}
+
+    <section class="resume-preview">
+      <pre id="resumeText">{{ resume_text or "Your generated resume will appear here." }}</pre>
+    </section>
+  </main>
+
+  <script>
+    async function generateResume() {
+      const resumeText = document.getElementById("resumeText");
+      resumeText.textContent = "Generating resume...";
+
+      try {
+        const response = await fetch("/generate-resume", { method: "POST" });
+        const data = await response.json();
+
+        if (data.error) {
+          const details = typeof data.details === "string"
+            ? data.details
+            : JSON.stringify(data.details || {});
+          resumeText.textContent = details ? `${data.error}\n\n${details}` : data.error;
+          return;
+        }
+
+        resumeText.textContent = data.resume;
+      } catch (error) {
+        resumeText.textContent = "Resume generation failed.\n\nServer returned an invalid response.";
+      }
+    }
+  </script>
+</body>
+</html>

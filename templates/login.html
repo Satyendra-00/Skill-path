@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | SkillPath AI</title>
+  <link rel="stylesheet" href="/static/style.css?v=8">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">🧭 SkillPath AI</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/signup">Sign up</a>
+    </div>
+  </nav>
+
+  <main class="auth-page">
+    <section class="auth-card">
+      <h1>Welcome back</h1>
+      <p>Log in to continue your career roadmap.</p>
+
+      {% if error %}
+        <div class="auth-error">{{ error }}</div>
+      {% endif %}
+
+      <a href="/auth/google" class="google-auth-btn">
+        <span class="google-mark">G</span>
+        Continue with Google
+      </a>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <form method="POST" class="auth-form">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+
+      <p class="auth-switch">New here? <a href="/signup">Create an account</a></p>
+    </section>
+  </main>
+</body>
+</html>

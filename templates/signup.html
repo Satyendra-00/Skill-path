@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up | SkillPath AI</title>
+  <link rel="stylesheet" href="/static/style.css?v=8">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">🧭 SkillPath AI</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/login">Login</a>
+    </div>
+  </nav>
+
+  <main class="auth-page">
+    <section class="auth-card">
+      <h1>Create account</h1>
+      <p>Save your progress and generate your SkillPath report.</p>
+
+      {% if error %}
+        <div class="auth-error">{{ error }}</div>
+      {% endif %}
+
+      <a href="/auth/google" class="google-auth-btn">
+        <span class="google-mark">G</span>
+        Continue with Google
+      </a>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <form method="POST" class="auth-form">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required>
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+
+        <button type="submit" class="btn-primary">Sign up</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="/login">Login</a></p>
+    </section>
+  </main>
+</body>
+</html>

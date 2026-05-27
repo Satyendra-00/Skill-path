@@ -1,0 +1,6 @@
+Flask
+requests
+google-generativeai
+python-dotenv
+Werkzeug
+psycopg2-binary

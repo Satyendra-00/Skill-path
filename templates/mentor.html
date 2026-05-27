@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Mentor | SkillPath AI</title>
+  <link rel="stylesheet" href="/static/style.css?v=8">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">🧭 SkillPath AI</a>
+    <div class="nav-links">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/resume">Resume</a>
+      <a href="/institution">Institution</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="app-shell">
+    <section class="dashboard-hero">
+      <div>
+        <p class="eyebrow">AI Mentor</p>
+        <h1>Ask for Career Guidance</h1>
+        <p>The mentor uses your latest Skill DNA profile, gaps, and weekly goals to give personalized advice.</p>
+      </div>
+    </section>
+
+    <section class="tool-panel">
+      <div class="panel-head">
+        <h2>Voice Conversation</h2>
+        <button class="icon-btn" id="mentorMicButton" type="button" onclick="toggleMentorRecording()" title="Record mentor question">🎤</button>
+      </div>
+      <p id="voiceStatus" class="muted">Click the mic, ask your question, then click again to stop.</p>
+      <textarea id="question" placeholder="Example: What should I learn first to become a data analyst?"></textarea>
+      <div class="action-strip">
+        <button class="btn-primary" type="button" onclick="askMentor()">Ask Mentor</button>
+        <button class="btn-secondary" type="button" onclick="playLastReply()">Replay Voice</button>
+      </div>
+      <p id="mentorLoading" class="muted" style="display:none;">Mentor is thinking...</p>
+    </section>
+
+    <section class="metric-card">
+      <h2>Mentor Reply</h2>
+      <p id="reply" class="mentor-reply">Your answer will appear here.</p>
+      <audio id="mentorAudio" controls style="display:none; width:100%; margin-top:16px;"></audio>
+    </section>
+
+    <section class="metric-card">
+      <h2>Recent Mentor Sessions</h2>
+      {% if sessions %}
+        {% for item in sessions %}
+          <div class="session-item">
+            <strong>Q: {{ item.question }}</strong>
+            <p>{{ item.answer }}</p>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="muted">No mentor sessions yet.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    let mentorRecorder;
+    let mentorAudioChunks = [];
+    let mentorIsRecording = false;
+    let lastReply = "";
+
+    async function toggleMentorRecording() {
+      const status = document.getElementById("voiceStatus");
+      const question = document.getElementById("question");
+      const micButton = document.getElementById("mentorMicButton");
+
+      if (mentorIsRecording && mentorRecorder) {
+        mentorRecorder.stop();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mentorAudioChunks = [];
+        mentorRecorder = new MediaRecorder(stream);
+
+        mentorRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            mentorAudioChunks.push(event.data);
+          }
+        };
+
+        mentorRecorder.onstart = () => {
+          mentorIsRecording = true;
+          micButton.textContent = "■";
+          status.textContent = "Recording your question... click stop when done.";
+        };
+
+        mentorRecorder.onstop = async () => {
+          mentorIsRecording = false;
+          micButton.textContent = "🎤";
+          status.textContent = "Transcribing your question with ElevenLabs...";
+          stream.getTracks().forEach(track => track.stop());
+
+          const audioBlob = new Blob(mentorAudioChunks, { type: "audio/webm" });
+          if (audioBlob.size < 1000) {
+            status.textContent = "Recording was too short. Ask for at least 3 seconds.";
+            return;
+          }
+
+          const formData = new FormData();
+          formData.append("audio", audioBlob, "mentor-question.webm");
+
+          try {
+            const response = await fetch("/transcribe-audio", {
+              method: "POST",
+              body: formData
+            });
+            const data = await response.json();
+
+            if (data.error) {
+              const details = typeof data.details === "string"
+                ? data.details
+                : JSON.stringify(data.details || {});
+              status.textContent = details ? `${data.error} ${details}` : data.error;
+              return;
+            }
+
+            if (!data.transcript) {
+              status.textContent = "No speech detected. Try again or type your question.";
+              return;
+            }
+
+            question.value = data.transcript;
+            status.textContent = "Question captured. Asking mentor now...";
+            await askMentor(true);
+          } catch (error) {
+            status.textContent = "Could not transcribe audio. Please type instead.";
+          }
+        };
+
+        mentorRecorder.start();
+      } catch (error) {
+        status.textContent = "Microphone permission failed. Allow microphone access from the lock icon, then reload.";
+      }
+    }
+
+    async function askMentor() {
+      const question = document.getElementById("question").value.trim();
+      const reply = document.getElementById("reply");
+      const loading = document.getElementById("mentorLoading");
+      const status = document.getElementById("voiceStatus");
+
+      if (!question) {
+        alert("Please enter a question.");
+        return;
+      }
+
+      loading.style.display = "block";
+      reply.textContent = "";
+
+      const response = await fetch("/mentor-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      const data = await response.json();
+      loading.style.display = "none";
+
+      if (data.error) {
+        const details = typeof data.details === "string"
+          ? data.details
+          : JSON.stringify(data.details || {});
+        reply.textContent = details ? `${data.error}: ${details}` : data.error;
+        return;
+      }
+
+      reply.textContent = data.reply;
+      lastReply = data.reply;
+      status.textContent = "Mentor replied. Generating voice...";
+      await speakReply(data.reply);
+    }
+
+    async function speakReply(text) {
+      const status = document.getElementById("voiceStatus");
+      const audio = document.getElementById("mentorAudio");
+
+      try {
+        const response = await fetch("/speak-text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+
+        if (!response.ok) {
+          let details = "";
+          try {
+            const data = await response.json();
+            details = typeof data.details === "string"
+              ? data.details
+              : JSON.stringify(data.details || {});
+            status.textContent = details ? `${data.error} ${details}` : data.error;
+          } catch (error) {
+            status.textContent = "Could not generate mentor voice.";
+          }
+          return;
+        }
+
+        const blob = await response.blob();
+        audio.src = URL.createObjectURL(blob);
+        audio.style.display = "block";
+        await audio.play();
+        status.textContent = "Playing mentor voice reply.";
+      } catch (error) {
+        status.textContent = "Mentor text is ready, but voice playback failed.";
+      }
+    }
+
+    async function playLastReply() {
+      if (!lastReply) {
+        alert("Ask the mentor first.");
+        return;
+      }
+      await speakReply(lastReply);
+    }
+  </script>
+</body>
+</html>

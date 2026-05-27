@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Institution Dashboard | SkillPath AI</title>
+  <link rel="stylesheet" href="/static/style.css?v=8">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">🧭 SkillPath AI</a>
+    <div class="nav-links">
+      <a href="/dashboard">Student</a>
+      <a href="/mentor">AI Mentor</a>
+      <a href="/resume">Resume</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="app-shell">
+    <section class="dashboard-hero">
+      <div>
+        <p class="eyebrow">Placement Intelligence</p>
+        <h1>Institution Dashboard</h1>
+        <p>Cohort readiness, registered students, and recent product activity for placement teams.</p>
+      </div>
+    </section>
+
+    {% if not admin_restricted %}
+      <section class="auth-error">
+        Add ADMIN_EMAILS to your .env file to restrict this page to only owner or admin accounts.
+      </section>
+    {% endif %}
+
+    <section class="stats-grid">
+      <article class="metric-card"><span>{{ total_users }}</span><p>Registered Students</p></article>
+      <article class="metric-card"><span>{{ total_reports }}</span><p>Skill Reports</p></article>
+      <article class="metric-card"><span>{{ avg_score }}%</span><p>Avg Readiness</p></article>
+      <article class="metric-card"><span>{{ at_risk }}</span><p>At-Risk Students</p></article>
+    </section>
+
+    <section class="grid-two">
+      <article class="metric-card">
+        <h2>Top Existing Skills</h2>
+        {% for skill, count in top_skills %}
+          <div class="heat-row"><span>{{ skill }}</span><strong>{{ count }}</strong></div>
+        {% else %}
+          <p class="muted">No data yet.</p>
+        {% endfor %}
+      </article>
+      <article class="metric-card">
+        <h2>Most Common Gaps</h2>
+        {% for gap, count in top_gaps %}
+          <div class="heat-row"><span>{{ gap }}</span><strong>{{ count }}</strong></div>
+        {% else %}
+          <p class="muted">No data yet.</p>
+        {% endfor %}
+      </article>
+    </section>
+
+    <section class="metric-card">
+      <div class="panel-head">
+        <h2>Registered Students</h2>
+        <p class="muted">Latest 100 accounts</p>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Joined</th>
+              <th>Login</th>
+              <th>Reports</th>
+              <th>Resumes</th>
+              <th>Mentor</th>
+              <th>Last Activity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in students %}
+              <tr>
+                <td>{{ student.name }}</td>
+                <td>{{ student.email }}</td>
+                <td>{{ student.created_at }}</td>
+                <td>{{ student.auth_provider }}</td>
+                <td>{{ student.report_count }}</td>
+                <td>{{ student.resume_count }}</td>
+                <td>{{ student.mentor_count }}</td>
+                <td>{{ student.last_activity or "No activity yet" }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="8">No registered students yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="metric-card">
+      <div class="panel-head">
+        <h2>Recent Activity</h2>
+        <p class="muted">Latest 30 actions</p>
+      </div>
+      <div class="activity-feed">
+        {% for item in recent_activity %}
+          <article class="activity-item">
+            <div>
+              <strong>{{ item.activity_type }}</strong>
+              <p>{{ item.name }} · {{ item.email }}</p>
+              <small>{{ item.detail[:180] }}{% if item.detail|length > 180 %}...{% endif %}</small>
+            </div>
+            <time>{{ item.activity_at }}</time>
+          </article>
+        {% else %}
+          <p class="muted">No activity yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

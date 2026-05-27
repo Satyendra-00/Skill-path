@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillPath AI — Your Career GPS</title>
+
+  <link rel="stylesheet" href="/static/style.css?v=8">
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">🧭 SkillPath AI</div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/mentor">AI Mentor</a>
+      <a href="/resume">Resume</a>
+      <a href="/institution">Institution</a>
+      <a href="#features">Features</a>
+      {% if current_user %}
+        <span class="nav-user">Hi, {{ current_user }}</span>
+        <a href="/logout">Logout</a>
+      {% else %}
+        <a href="/login">Login</a>
+        <a href="/signup" class="nav-cta">Sign up</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <h1>Your AI Career GPS<br><span class="highlight">Ready in 3 Minutes</span></h1>
+
+    <p class="hero-sub">
+      Match your skills to real jobs, get a personalized roadmap,<br>
+      and walk away with an ATS-ready resume — all powered by AI.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="#onboarding" class="btn-primary">🚀 Get Started Free</a>
+      <a href="#how" class="btn-secondary">See How It Works</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat"><span>47%</span><p>Graduates Unemployed</p></div>
+      <div class="stat"><span>3 Min</span><p>To Get Your Roadmap</p></div>
+      <div class="stat"><span>100%</span><p>AI Powered</p></div>
+      <div class="stat"><span>₹0</span><p>Cost to Start</p></div>
+    </div>
+  </section>
+
+  <!-- ONBOARDING SECTION (REAL FUNCTIONAL PART) -->
+  <section class="onboarding" id="onboarding">
+    <h2>🎯 Start Your Skill Analysis</h2>
+    {% if current_user %}
+      <p>Open your dashboard to complete voice onboarding and build your Skill DNA.</p>
+      <div class="auth-actions">
+        <a href="/dashboard" class="btn-primary">Open Dashboard</a>
+        <a href="/mentor" class="btn-secondary">Talk to Mentor</a>
+      </div>
+    {% else %}
+      <p>Create an account or log in to generate your personalized roadmap.</p>
+      <div class="auth-actions">
+        <a href="/signup" class="btn-primary">Sign up</a>
+        <a href="/login" class="btn-secondary">Login</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how" id="how">
+    <h2>How It Works</h2>
+    <p class="section-sub">6 steps from confused student to job-ready professional</p>
+
+    <div class="steps">
+      <a class="step" href="/dashboard">
+        <div class="step-num">01</div>
+        <div class="step-icon">🎙️</div>
+        <h3>Voice Onboarding</h3>
+        <p>Talk to our AI agent — it maps your skills automatically</p>
+      </a>
+
+      <a class="step" href="/dashboard">
+        <div class="step-num">02</div>
+        <div class="step-icon">🔍</div>
+        <h3>Skill Gap Analysis</h3>
+        <p>AI compares your skills vs real job descriptions</p>
+      </a>
+
+      <a class="step" href="/dashboard">
+        <div class="step-num">03</div>
+        <div class="step-icon">🗺️</div>
+        <h3>Micro Goal Engine</h3>
+        <p>Big goals broken into weekly actionable tasks</p>
+      </a>
+
+      <a class="step" href="/mentor">
+        <div class="step-num">04</div>
+        <div class="step-icon">💬</div>
+        <h3>AI Mentor</h3>
+        <p>Voice-based mentor available 24/7 for guidance</p>
+      </a>
+
+      <a class="step" href="/resume">
+        <div class="step-num">05</div>
+        <div class="step-icon">📄</div>
+        <h3>Auto Resume</h3>
+        <p>ATS-compatible resume builds itself automatically</p>
+      </a>
+
+      <a class="step" href="/dashboard">
+        <div class="step-num">06</div>
+        <div class="step-icon">🏆</div>
+        <h3>Job Ready</h3>
+        <p>Get matched to the right opportunity confidently</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <h2>Why SkillPath AI?</h2>
+
+    <div class="feature-grid">
+      <a class="feature-card" href="/dashboard">
+        <div class="f-icon">🧬</div>
+        <h3>Skill DNA Profile</h3>
+        <p>A living profile that updates as you grow</p>
+      </a>
+
+      <a class="feature-card" href="/dashboard">
+        <div class="f-icon">📡</div>
+        <h3>Real-time Job Data</h3>
+        <p>Gap analysis based on real job requirements</p>
+      </a>
+
+      <a class="feature-card" href="/mentor">
+        <div class="f-icon">🤖</div>
+        <h3>AI Brain</h3>
+        <p>Smart AI generates roadmap instantly</p>
+      </a>
+
+      <a class="feature-card" href="/dashboard">
+        <div class="f-icon">🎙️</div>
+        <h3>Voice First</h3>
+        <p>No boring forms — just talk</p>
+      </a>
+
+      <a class="feature-card" href="/institution">
+        <div class="f-icon">🏢</div>
+        <h3>Institution Dashboard</h3>
+        <p>Track placement readiness</p>
+      </a>
+
+      <a class="feature-card" href="/resume">
+        <div class="f-icon">✅</div>
+        <h3>Auto Resume Builder</h3>
+        <p>Resume builds automatically</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <h2>Ready to Find Your Path?</h2>
+    <p>Join students who stopped guessing and started growing</p>
+    <a href="#onboarding" class="btn-primary">🚀 Start Now</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>🧭 SkillPath AI — Built by Satyendra | Hackathon Project</p>
+  </footer>
+
+  <!-- SCRIPT (CORE LOGIC) -->
+  <script>
+async function analyze() {
+  const inputBox = document.getElementById("userInput");
+
+  if (!inputBox) {
+    window.location.href = "/login";
+    return;
+  }
+
+  const input = inputBox.value;
+
+  if (!input) {
+    alert("Please enter your details!");
+    return;
+  }
+
+  document.getElementById("loading").style.display = "block";
+
+  try {
+    const response = await fetch('/analyze-skills', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ transcript: input })
+    });
+
+    const data = await response.json();
+
+    console.log("API RESPONSE:", data);  // 👈 IMPORTANT DEBUG
+
+    // ❌ if backend error
+    if (data.error) {
+      alert("Error: " + data.error);
+      return;
+    }
+
+    // ✅ SAVE PROPERLY
+    localStorage.setItem("result", JSON.stringify(data.result));
+
+    window.location.href = "/dashboard";
+
+  } catch (error) {
+    console.error(error);
+    alert("Server error!");
+  }
+}
+</script>
+</body>
+</html>

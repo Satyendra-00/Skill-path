@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | SkillPath AI</title>
+  <link rel="stylesheet" href="/static/style.css?v=8">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="logo">🧭 SkillPath AI</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/mentor">AI Mentor</a>
+      <a href="/resume">Resume</a>
+      <a href="/institution">Institution</a>
+      <span class="nav-user">Hi, {{ current_user }}</span>
+      <a href="/logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="app-shell">
+    <section class="dashboard-hero">
+      <div>
+        <p class="eyebrow">Skill DNA</p>
+        <h1>Your Career Readiness Dashboard</h1>
+        <p>Speak or type your background. SkillPath AI maps your skills, gaps, weekly goals, projects, and course recommendations.</p>
+      </div>
+      {% if report %}
+        <div class="score-ring">
+          <span>{{ report.skill_score or 50 }}</span>
+          <small>/100</small>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="tool-panel">
+      <div class="panel-head">
+        <h2>Start Voice Onboarding</h2>
+        <button class="icon-btn" id="micButton" type="button" onclick="toggleElevenLabsRecording()" title="Record voice input">🎤</button>
+      </div>
+      <p id="voiceStatus" class="muted">Click the mic to record. Click again to stop and transcribe with ElevenLabs.</p>
+      <textarea id="userInput" placeholder="Example: My name is Aarav. I know Python and SQL. I built a mini ML project and want to become a data analyst."></textarea>
+      <button class="btn-primary" type="button" onclick="analyze()">Analyze My Skills</button>
+      <p id="loading" class="muted" style="display:none;">Analyzing with AI...</p>
+    </section>
+
+    {% if report %}
+      <section class="grid-two">
+        <article class="metric-card">
+          <h2>Career Goal</h2>
+          <p>{{ report.goal }}</p>
+        </article>
+        <article class="metric-card">
+          <h2>Readiness</h2>
+          <div class="progress-track">
+            <div data-score="{{ report.skill_score or 50 }}"></div>
+          </div>
+          <p>{{ report.skill_score or 50 }}% ready for the target role.</p>
+        </article>
+      </section>
+
+      <section class="grid-two">
+        <article class="metric-card">
+          <h2>Current Skills</h2>
+          <div class="tag-list">
+            {% for skill in report.skills %}
+              <span class="tag">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </article>
+        <article class="metric-card">
+          <h2>Skill Gaps</h2>
+          <div class="tag-list">
+            {% for gap in report.gaps %}
+              <span class="tag gap-tag">{{ gap }}</span>
+            {% endfor %}
+          </div>
+        </article>
+      </section>
+
+      <section class="metric-card">
+        <h2>Weekly Micro Goals</h2>
+        <div class="roadmap">
+          {% for goal in report.weekly_goals %}
+            <label class="goal-row">
+              <input type="checkbox">
+              <span>{{ goal }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="grid-two">
+        <article class="metric-card">
+          <h2>Portfolio Projects</h2>
+          <ul class="clean-list">
+            {% for project in report.recommended_projects %}
+              <li>{{ project }}</li>
+            {% endfor %}
+          </ul>
+        </article>
+        <article class="metric-card">
+          <h2>Course Recommendations</h2>
+          <ul class="clean-list">
+            {% for course in report.recommended_courses %}
+              <li>{{ course }}</li>
+            {% endfor %}
+          </ul>
+        </article>
+      </section>
+
+      <div class="action-strip">
+        <a class="btn-primary" href="/mentor">Talk to AI Mentor</a>
+        <a class="btn-secondary" href="/resume">Build Resume</a>
+      </div>
+    {% else %}
+      <section class="empty-state">
+        <h2>No Skill DNA yet</h2>
+        <p>Complete the onboarding above and your dashboard will fill itself automatically.</p>
+      </section>
+    {% endif %}
+  </main>
+
+  <script>
+    document.querySelectorAll("[data-score]").forEach((bar) => {
+      bar.style.width = `${bar.dataset.score}%`;
+    });
+
+    let mediaRecorder;
+    let audioChunks = [];
+    let isRecording = false;
+
+    async function toggleElevenLabsRecording() {
+      const status = document.getElementById("voiceStatus");
+      const input = document.getElementById("userInput");
+      const micButton = document.getElementById("micButton");
+
+      if (isRecording && mediaRecorder) {
+        mediaRecorder.stop();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            audioChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onstart = () => {
+          isRecording = true;
+          micButton.textContent = "■";
+          status.textContent = "Recording... click the stop button when you finish speaking.";
+        };
+
+        mediaRecorder.onstop = async () => {
+          isRecording = false;
+          micButton.textContent = "🎤";
+          status.textContent = "Transcribing with ElevenLabs...";
+          stream.getTracks().forEach(track => track.stop());
+
+          const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+
+          if (audioBlob.size < 1000) {
+            status.textContent = "Recording was too short. Record for at least 3 seconds, then stop.";
+            return;
+          }
+
+          const formData = new FormData();
+          formData.append("audio", audioBlob, "onboarding.webm");
+
+          try {
+            const response = await fetch("/transcribe-audio", {
+              method: "POST",
+              body: formData
+            });
+            const data = await response.json();
+
+            if (data.error) {
+              const details = typeof data.details === "string"
+                ? data.details
+                : JSON.stringify(data.details || {});
+              status.textContent = details ? `${data.error} ${details}` : data.error;
+              return;
+            }
+
+            if (!data.transcript) {
+              status.textContent = "ElevenLabs did not detect speech. Try again or type instead.";
+              return;
+            }
+
+            input.value = input.value ? `${input.value} ${data.transcript}` : data.transcript;
+            status.textContent = "Voice captured with ElevenLabs. Click Analyze My Skills.";
+          } catch (error) {
+            status.textContent = "Could not transcribe audio. Please type instead.";
+          }
+        };
+
+        mediaRecorder.start();
+      } catch (error) {
+        status.textContent = "Microphone permission failed. Allow microphone access from the lock icon, then reload.";
+      }
+    }
+
+    async function analyze() {
+      const input = document.getElementById("userInput").value.trim();
+      const loading = document.getElementById("loading");
+
+      if (!input) {
+        alert("Please enter your skills, interests, and goal first.");
+        return;
+      }
+
+      loading.style.display = "block";
+
+      try {
+        const response = await fetch("/analyze-skills", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transcript: input })
+        });
+        const data = await response.json();
+
+        if (data.error) {
+          const details = data.details ? `\n\n${data.details}` : "";
+          alert(`${data.error}${details}`);
+          return;
+        }
+
+        window.location.href = "/dashboard";
+      } catch (error) {
+        alert("Server error. Please try again.");
+      } finally {
+        loading.style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>
