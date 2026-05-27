@@ -1,6 +1,9 @@
 .env
-skillpath.db
+.env.local
+*.db
 __pycache__/
 *.pyc
-
-.vercel
+venv/
+instance/
+.DS_Store
+.vercel/
